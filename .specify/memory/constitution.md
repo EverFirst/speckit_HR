@@ -1,50 +1,204 @@
-# [PROJECT_NAME] Constitution
-<!-- Example: Spec Constitution, TaskFlow Constitution, etc. -->
+# HR API Prototype Constitution
+
+<!--
+Sync Impact Report:
+Version: 0.0.0 → 1.0.0
+Change Type: Initial constitution creation
+Modified Principles: All new
+Added Sections: All sections (initial creation)
+Removed Sections: None
+Templates Status:
+  ✅ plan-template.md - Reviewed, aligns with prototype principles
+  ✅ spec-template.md - Reviewed, aligns with minimal documentation approach
+  ✅ tasks-template.md - Reviewed, note that test tasks are optional per principle III
+  ✅ Commands reviewed - No agent-specific naming issues found
+Follow-up TODOs: None
+-->
 
 ## Core Principles
 
-### [PRINCIPLE_1_NAME]
-<!-- Example: I. Library-First -->
-[PRINCIPLE_1_DESCRIPTION]
-<!-- Example: Every feature starts as a standalone library; Libraries must be self-contained, independently testable, documented; Clear purpose required - no organizational-only libraries -->
+### I. Prototype-First Development
 
-### [PRINCIPLE_2_NAME]
-<!-- Example: II. CLI Interface -->
-[PRINCIPLE_2_DESCRIPTION]
-<!-- Example: Every library exposes functionality via CLI; Text in/out protocol: stdin/args → stdout, errors → stderr; Support JSON + human-readable formats -->
+This is a **quick prototype** for an LLM function calling demo, not a production system. Every decision prioritizes speed and simplicity over robustness, scalability, or maintainability.
 
-### [PRINCIPLE_3_NAME]
-<!-- Example: III. Test-First (NON-NEGOTIABLE) -->
-[PRINCIPLE_3_DESCRIPTION]
-<!-- Example: TDD mandatory: Tests written → User approved → Tests fail → Then implement; Red-Green-Refactor cycle strictly enforced -->
+**Rules:**
+- Fast implementation is the top priority
+- Working code over perfect code
+- Clean structure matters, but minimal viable structure only
+- No over-engineering or future-proofing
 
-### [PRINCIPLE_4_NAME]
-<!-- Example: IV. Integration Testing -->
-[PRINCIPLE_4_DESCRIPTION]
-<!-- Example: Focus areas requiring integration tests: New library contract tests, Contract changes, Inter-service communication, Shared schemas -->
+**Rationale:** This prototype exists to demonstrate LLM function calling capabilities with a minimal HR API. Time-to-demo is the success metric, not production readiness.
 
-### [PRINCIPLE_5_NAME]
-<!-- Example: V. Observability, VI. Versioning & Breaking Changes, VII. Simplicity -->
-[PRINCIPLE_5_DESCRIPTION]
-<!-- Example: Text I/O ensures debuggability; Structured logging required; Or: MAJOR.MINOR.BUILD format; Or: Start simple, YAGNI principles -->
+### II. RESTful API Design
 
-## [SECTION_2_NAME]
-<!-- Example: Additional Constraints, Security Requirements, Performance Standards, etc. -->
+All endpoints follow REST conventions with proper HTTP methods and status codes.
 
-[SECTION_2_CONTENT]
-<!-- Example: Technology stack requirements, compliance standards, deployment policies, etc. -->
+**Rules:**
+- Use standard HTTP methods: GET (read), POST (create), PUT/PATCH (update), DELETE (remove)
+- Return appropriate status codes: 200 (success), 400 (bad request), 404 (not found)
+- Avoid 500 errors - catch exceptions and return 400/404 with simple messages
+- Clean URL structure: `/employees`, `/employees/{id}`, etc.
 
-## [SECTION_3_NAME]
-<!-- Example: Development Workflow, Review Process, Quality Gates, etc. -->
+**Rationale:** RESTful design makes the API predictable and easy to consume by LLMs and other clients. This is a widely understood convention that requires no special training.
 
-[SECTION_3_CONTENT]
-<!-- Example: Code review requirements, testing gates, deployment approval process, etc. -->
+### III. No Test Code (NON-NEGOTIABLE)
+
+**This is a prototype. No test files, no test frameworks, no test coverage.**
+
+**Rules:**
+- NO pytest files or test directories
+- NO unit tests, integration tests, or contract tests
+- NO testing dependencies in requirements
+- Manual verification through Swagger UI only
+- Test tasks in tasks.md should be explicitly marked as skipped/removed
+
+**Rationale:** Testing infrastructure adds significant overhead that conflicts with the prototype-first principle. Manual testing via Swagger UI is sufficient for demonstration purposes.
+
+### IV. Minimal Dependencies & Simple Stack
+
+Use only essential libraries. Keep the technology stack minimal and standard.
+
+**Stack:**
+- **Framework:** FastAPI (auto-generates OpenAPI 3.0)
+- **Validation:** Pydantic (built into FastAPI)
+- **Database:** SQLite (single local file, no server)
+- **Platform:** Python 3.11+
+
+**Explicitly Excluded:**
+- NO authentication/authorization libraries
+- NO logging frameworks (print statements only)
+- NO ORM (use sqlite3 directly or minimal abstraction)
+- NO Docker or deployment tools
+- NO database migration frameworks (single init script)
+- NO performance monitoring or profiling tools
+
+**Rationale:** Each dependency adds complexity, installation time, and learning curve. The minimal stack delivers all required functionality for the demo.
+
+### V. Basic Error Handling Only
+
+Error handling should be functional but minimal.
+
+**Rules:**
+- Use try-catch blocks for expected errors (database errors, validation failures)
+- Return 400 for client errors (bad input)
+- Return 404 for not found
+- Return 500 ONLY as last resort - catch and convert to 400/404 when possible
+- Error messages can be simple strings, no structured error objects needed
+- Use print() for debugging, no logging framework
+
+**Rationale:** Complex error handling (error codes, structured responses, logging infrastructure) is unnecessary for a prototype. Simple messages in appropriate status codes suffice.
+
+## Technology Constraints
+
+### Database
+
+- **Storage:** Single SQLite file (e.g., `hr_data.db`)
+- **Schema:** Created by a single Python initialization script
+- **Migrations:** NOT SUPPORTED - delete and recreate database if schema changes
+- **Access:** Direct sqlite3 or minimal abstraction, NO full ORM
+
+### API Documentation
+
+- **Primary:** Swagger UI auto-generated by FastAPI
+- **Additional docs:** NO external documentation files
+- **Code docs:** Simple docstrings on endpoints explaining parameters/returns
+
+### Excluded Concerns
+
+The following are explicitly **OUT OF SCOPE** for this prototype:
+
+- Authentication & Authorization (open API, no security)
+- Logging frameworks (print only)
+- Production deployment (no Docker, no CI/CD, no cloud config)
+- Performance optimization (no caching, no query optimization, no profiling)
+- Database migrations (recreate DB if schema changes)
+- Monitoring or observability
+- Rate limiting or throttling
+- Input sanitization beyond basic Pydantic validation
+- CORS configuration (unless needed for basic demo)
+
+## Development Workflow
+
+### Implementation Priority Order
+
+1. **Fast implementation** - Get it working quickly
+2. **Working code** - Ensure basic functionality
+3. **Clean structure** - Organize code reasonably (models, routes, services)
+4. **Testing** - NOT A PRIORITY (manual only)
+
+### Code Organization
+
+```
+src/
+├── models/      # Pydantic models for request/response
+├── services/    # Business logic
+├── routes/      # FastAPI route handlers
+└── database/    # SQLite initialization and queries
+
+scripts/
+└── init_db.py   # Database initialization script
+
+main.py          # FastAPI app entry point
+hr_data.db       # SQLite database file (generated)
+```
+
+### Quality Gates
+
+Before considering a feature "done":
+
+1. ✅ Endpoint returns correct data for valid requests
+2. ✅ Returns 400 for invalid input (Pydantic validates)
+3. ✅ Returns 404 for missing resources
+4. ✅ Appears correctly in Swagger UI
+5. ✅ Can be manually tested via Swagger UI
+
+**NOT required:**
+- ❌ Automated tests
+- ❌ Performance benchmarks
+- ❌ Security review
+- ❌ Production readiness
+- ❌ Code coverage metrics
 
 ## Governance
-<!-- Example: Constitution supersedes all other practices; Amendments require documentation, approval, migration plan -->
 
-[GOVERNANCE_RULES]
-<!-- Example: All PRs/reviews must verify compliance; Complexity must be justified; Use [GUIDANCE_FILE] for runtime development guidance -->
+### Amendment Process
 
-**Version**: [CONSTITUTION_VERSION] | **Ratified**: [RATIFICATION_DATE] | **Last Amended**: [LAST_AMENDED_DATE]
-<!-- Example: Version: 2.1.1 | Ratified: 2025-06-13 | Last Amended: 2025-07-16 -->
+This constitution can be amended when:
+1. Project scope changes (e.g., moving from prototype to production)
+2. New constraints are discovered (e.g., LLM requires specific patterns)
+3. Technical decisions prove unworkable
+
+Amendments require:
+- Updating this document
+- Updating affected templates (plan-template.md, spec-template.md, tasks-template.md)
+- Version bump following semantic versioning
+
+### Compliance
+
+**All feature specs, plans, and tasks must align with these principles:**
+
+- Specs should NOT include security requirements, performance goals, or production concerns
+- Plans should NOT include complex architecture, deployment strategies, or scaling considerations
+- Tasks should NOT include test tasks, deployment tasks, or infrastructure tasks (unless explicitly requested, in which case mark as exceptions)
+
+**Principle III (No Test Code) takes precedence over template defaults:**
+- If tasks-template.md includes test tasks, explicitly remove them
+- If spec-template.md suggests test scenarios, treat as manual verification only
+- Focus on user scenarios that can be verified through Swagger UI
+
+### Complexity Justification
+
+Any deviation from these principles must be justified in plan.md Complexity Tracking section:
+
+| Violation | Why Needed | Simpler Alternative Rejected Because |
+|-----------|------------|-------------------------------------|
+| [Principle violated] | [Specific reason] | [Why constitution approach insufficient] |
+
+Examples of violations requiring justification:
+- Adding any test framework
+- Adding authentication
+- Adding logging framework
+- Using an ORM
+- Adding deployment scripts
+
+**Version**: 1.0.0 | **Ratified**: 2025-10-21 | **Last Amended**: 2025-10-21
