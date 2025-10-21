@@ -1,7 +1,14 @@
 {
   "permissions": {
     "allow": [
-      "SlashCommand(/speckit.constitution)"
+      "SlashCommand(/speckit.constitution)",
+      "SlashCommand(/speckit.specify:*)",
+      "Bash(powershell -ExecutionPolicy Bypass -File \".specify/scripts/powershell/create-new-feature.ps1\" -Json -ShortName \"hr-api-prototype\")",
+      "Bash(powershell -ExecutionPolicy Bypass -File \".specify/scripts/powershell/create-new-feature.ps1\" -Json -ShortName \"hr-api-prototype\" \"HR API for LLM function calling with employee, department, and leave data queries\")",
+      "SlashCommand(/speckit.plan)",
+      "Bash(powershell -ExecutionPolicy Bypass -File \".specify/scripts/powershell/setup-plan.ps1\" -Json)",
+      "Bash(powershell -ExecutionPolicy Bypass -File \".specify/scripts/powershell/update-agent-context.ps1\" -AgentType claude)",
+      "Bash(powershell -ExecutionPolicy Bypass -File \".specify/scripts/powershell/check-prerequisites.ps1\" -Json)"
     ],
     "deny": [],
     "ask": []
