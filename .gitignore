@@ -1,0 +1,28 @@
+﻿# Python
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+*.egg-info/
+*.egg
+build/
+dist/
+
+# Environments
+.venv/
+venv/
+
+# Logs & local config
+*.log
+.env
+.env.*
+.env.local
+
+# SQLite database
+hr-api/hr_data.db
+
+# IDE directories
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

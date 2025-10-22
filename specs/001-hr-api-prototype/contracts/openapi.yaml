@@ -1,0 +1,543 @@
+openapi: 3.0.3
+info:
+  title: HR API
+  description: HR API for LLM function calling - employee, department, and leave queries
+  version: 1.0.0
+  contact:
+    name: HR API Prototype
+servers:
+  - url: http://localhost:8000
+    description: Local development server
+
+paths:
+  /api/employees:
+    get:
+      summary: Search employees
+      description: Search for employees by name, department, or position. Returns list of employees with contact information and employment details.
+      operationId: searchEmployees
+      tags:
+        - Employees
+      parameters:
+        - name: name
+          in: query
+          description: Partial name match (case-insensitive)
+          required: false
+          schema:
+            type: string
+            example: 김
+        - name: department
+          in: query
+          description: Exact department name
+          required: false
+          schema:
+            type: string
+            example: 개발팀
+        - name: position
+          in: query
+          description: Position level
+          required: false
+          schema:
+            type: string
+            enum: [사원, 대리, 과장, 차장, 부장]
+            example: 과장
+      responses:
+        '200':
+          description: List of employees matching search criteria
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Employee'
+        '400':
+          description: Invalid query parameters
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+  /api/employees/{id}:
+    get:
+      summary: Get employee by ID
+      description: Retrieve details for a specific employee by their employee ID
+      operationId: getEmployeeById
+      tags:
+        - Employees
+      parameters:
+        - name: id
+          in: path
+          description: Employee ID
+          required: true
+          schema:
+            type: integer
+            example: 1
+      responses:
+        '200':
+          description: Employee details
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Employee'
+        '404':
+          description: Employee not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+  /api/departments:
+    get:
+      summary: List all departments
+      description: Get all departments with hierarchy, employee count, and team leader information
+      operationId: listDepartments
+      tags:
+        - Departments
+      responses:
+        '200':
+          description: List of all departments
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Department'
+
+  /api/departments/{id}/members:
+    get:
+      summary: Get department members
+      description: Retrieve all employees assigned to a specific department
+      operationId: getDepartmentMembers
+      tags:
+        - Departments
+      parameters:
+        - name: id
+          in: path
+          description: Department ID
+          required: true
+          schema:
+            type: integer
+            example: 2
+      responses:
+        '200':
+          description: List of department members
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DepartmentMembers'
+        '404':
+          description: Department not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+  /api/leaves/balance/{employee_id}:
+    get:
+      summary: Get leave balance
+      description: Retrieve leave balance for a specific employee showing total, used, and remaining days for current year (2025)
+      operationId: getLeaveBalance
+      tags:
+        - Leaves
+      parameters:
+        - name: employee_id
+          in: path
+          description: Employee ID
+          required: true
+          schema:
+            type: integer
+            example: 1
+      responses:
+        '200':
+          description: Leave balance information
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LeaveBalance'
+        '404':
+          description: Employee not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+  /api/leaves/calendar:
+    get:
+      summary: Get leave calendar
+      description: View leave records filtered by date range and/or department. Shows who is on leave during specified period.
+      operationId: getLeaveCalendar
+      tags:
+        - Leaves
+      parameters:
+        - name: start_date
+          in: query
+          description: Filter leaves starting from this date (YYYY-MM-DD)
+          required: false
+          schema:
+            type: string
+            format: date
+            example: "2025-10-01"
+        - name: end_date
+          in: query
+          description: Filter leaves ending before this date (YYYY-MM-DD)
+          required: false
+          schema:
+            type: string
+            format: date
+            example: "2025-10-31"
+        - name: department
+          in: query
+          description: Filter by department name
+          required: false
+          schema:
+            type: string
+            example: 개발팀
+      responses:
+        '200':
+          description: List of leave records matching filters
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LeaveCalendar'
+        '400':
+          description: Invalid date range (end_date before start_date)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+  /api/stats/headcount:
+    get:
+      summary: Get headcount statistics
+      description: Retrieve employee headcount statistics including total count, breakdown by department, and breakdown by position
+      operationId: getHeadcountStats
+      tags:
+        - Statistics
+      responses:
+        '200':
+          description: Headcount statistics
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HeadcountStats'
+
+  /api/stats/joiners:
+    get:
+      summary: Get new joiners statistics
+      description: Get count of new employees who joined, optionally filtered by year and/or month
+      operationId: getJoinersStats
+      tags:
+        - Statistics
+      parameters:
+        - name: year
+          in: query
+          description: Filter by specific year
+          required: false
+          schema:
+            type: integer
+            example: 2025
+        - name: month
+          in: query
+          description: Filter by specific month (1-12)
+          required: false
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 12
+            example: 10
+      responses:
+        '200':
+          description: New joiners statistics
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/JoinersStats'
+        '400':
+          description: Invalid year or month parameter
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+components:
+  schemas:
+    Employee:
+      type: object
+      properties:
+        id:
+          type: integer
+          example: 1
+        employee_number:
+          type: string
+          example: "EMP001"
+        name:
+          type: string
+          example: "김철수"
+        email:
+          type: string
+          format: email
+          example: "kimcs@company.com"
+        phone:
+          type: string
+          example: "010-1234-5678"
+        department:
+          type: string
+          example: "개발팀"
+        position:
+          type: string
+          enum: [사원, 대리, 과장, 차장, 부장]
+          example: "과장"
+        join_date:
+          type: string
+          format: date
+          example: "2020-03-15"
+        status:
+          type: string
+          enum: [active, resigned, terminated]
+          example: "active"
+      required:
+        - id
+        - employee_number
+        - name
+        - email
+        - phone
+        - department
+        - position
+        - join_date
+        - status
+
+    Department:
+      type: object
+      properties:
+        id:
+          type: integer
+          example: 1
+        name:
+          type: string
+          example: "개발팀"
+        parent_id:
+          type: integer
+          nullable: true
+          example: null
+        parent_name:
+          type: string
+          nullable: true
+          example: "경영지원팀"
+        head_employee_id:
+          type: integer
+          example: 5
+        head_employee_name:
+          type: string
+          example: "박지민"
+        employee_count:
+          type: integer
+          example: 8
+      required:
+        - id
+        - name
+        - employee_count
+
+    DepartmentMembers:
+      type: object
+      properties:
+        department_name:
+          type: string
+          example: "개발팀"
+        employee_count:
+          type: integer
+          example: 8
+        members:
+          type: array
+          items:
+            $ref: '#/components/schemas/Employee'
+      required:
+        - department_name
+        - employee_count
+        - members
+
+    LeaveBalance:
+      type: object
+      properties:
+        employee_id:
+          type: integer
+          example: 1
+        employee_number:
+          type: string
+          example: "EMP001"
+        name:
+          type: string
+          example: "김철수"
+        year:
+          type: integer
+          example: 2025
+        total_days:
+          type: integer
+          example: 15
+        used_days:
+          type: number
+          format: float
+          example: 5.5
+        remaining_days:
+          type: number
+          format: float
+          example: 9.5
+      required:
+        - employee_id
+        - employee_number
+        - name
+        - year
+        - total_days
+        - used_days
+        - remaining_days
+
+    LeaveCalendarItem:
+      type: object
+      properties:
+        leave_id:
+          type: integer
+          example: 1
+        employee_id:
+          type: integer
+          example: 2
+        employee_number:
+          type: string
+          example: "EMP002"
+        employee_name:
+          type: string
+          example: "이영희"
+        department:
+          type: string
+          example: "마케팅팀"
+        leave_type:
+          type: string
+          enum: [연차, 반차, 병가]
+          example: "연차"
+        start_date:
+          type: string
+          format: date
+          example: "2025-10-15"
+        end_date:
+          type: string
+          format: date
+          example: "2025-10-15"
+        days_count:
+          type: number
+          format: float
+          example: 1.0
+        status:
+          type: string
+          enum: [승인, 신청]
+          example: "승인"
+      required:
+        - leave_id
+        - employee_id
+        - employee_number
+        - employee_name
+        - department
+        - leave_type
+        - start_date
+        - end_date
+        - days_count
+        - status
+
+    LeaveCalendar:
+      type: object
+      properties:
+        total_leaves:
+          type: integer
+          example: 12
+        leaves:
+          type: array
+          items:
+            $ref: '#/components/schemas/LeaveCalendarItem'
+      required:
+        - total_leaves
+        - leaves
+
+    HeadcountStats:
+      type: object
+      properties:
+        total_headcount:
+          type: integer
+          example: 20
+        by_department:
+          type: object
+          additionalProperties:
+            type: integer
+          example:
+            개발팀: 8
+            마케팅팀: 5
+            영업팀: 4
+            인사팀: 2
+            경영지원팀: 1
+        by_position:
+          type: object
+          additionalProperties:
+            type: integer
+          example:
+            사원: 5
+            대리: 6
+            과장: 5
+            차장: 3
+            부장: 1
+        active_employees:
+          type: integer
+          example: 20
+      required:
+        - total_headcount
+        - by_department
+        - by_position
+        - active_employees
+
+    JoinersStats:
+      type: object
+      properties:
+        year:
+          type: integer
+          nullable: true
+          example: null
+        month:
+          type: integer
+          nullable: true
+          example: null
+        total_joiners:
+          type: integer
+          example: 20
+        by_year:
+          type: object
+          nullable: true
+          additionalProperties:
+            type: integer
+          example:
+            2023: 5
+            2024: 8
+            2025: 7
+        by_month:
+          type: object
+          nullable: true
+          additionalProperties:
+            type: integer
+          example:
+            "2025-01": 2
+            "2025-02": 1
+            "2025-03": 1
+      required:
+        - total_joiners
+
+    Error:
+      type: object
+      properties:
+        detail:
+          type: string
+          example: "Employee not found"
+      required:
+        - detail
+
+tags:
+  - name: Employees
+    description: Employee search and information
+  - name: Departments
+    description: Department structure and membership
+  - name: Leaves
+    description: Leave balance and calendar
+  - name: Statistics
+    description: Headcount and joiners statistics
